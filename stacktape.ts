@@ -1,29 +1,29 @@
 import {
+  BuildpackLambdaPackaging,
   DynamoDbTable,
   HttpApiGateway,
   HttpApiIntegration,
   LambdaFunction,
-  StacktapeLambdaBuildpackPackaging,
-  defineConfig
+  defineConfig,
 } from 'stacktape';
 
 export default defineConfig(() => {
   const mainApiGateway = new HttpApiGateway({
     cors: {
-      enabled: true
-    }
+      enabled: true,
+    },
   });
   const mainDynamoDbTable = new DynamoDbTable({
     primaryKey: {
       partitionKey: {
         name: 'id',
-        type: 'string'
-      }
-    }
+        type: 'string',
+      },
+    },
   });
   const savePost = new LambdaFunction({
-    packaging: new StacktapeLambdaBuildpackPackaging({
-      entryfilePath: './src/save-post/main.go'
+    packaging: new BuildpackLambdaPackaging({
+      entryfilePath: './src/save-post/main.go',
     }),
     memory: 512,
     connectTo: [mainDynamoDbTable],
@@ -31,13 +31,13 @@ export default defineConfig(() => {
       new HttpApiIntegration({
         httpApiGatewayName: 'mainApiGateway',
         path: '/posts',
-        method: 'POST'
-      })
-    ]
+        method: 'POST',
+      }),
+    ],
   });
   const getPosts = new LambdaFunction({
-    packaging: new StacktapeLambdaBuildpackPackaging({
-      entryfilePath: './src/get-posts/main.go'
+    packaging: new BuildpackLambdaPackaging({
+      entryfilePath: './src/get-posts/main.go',
     }),
     memory: 512,
     connectTo: [mainDynamoDbTable],
@@ -45,12 +45,12 @@ export default defineConfig(() => {
       new HttpApiIntegration({
         httpApiGatewayName: 'mainApiGateway',
         path: '/posts',
-        method: 'GET'
-      })
-    ]
+        method: 'GET',
+      }),
+    ],
   });
 
   return {
-    resources: { mainApiGateway, mainDynamoDbTable, savePost, getPosts }
+    resources: { mainApiGateway, mainDynamoDbTable, savePost, getPosts },
   };
 });
